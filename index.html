@@ -4,156 +4,362 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WORLD CONNECT</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#101010;color:white}
-header{background:#181818;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;position:sticky;top:0}
-.logo{font-size:23px;font-weight:bold;color:#d6ad55}
-nav a{color:white;text-decoration:none;margin-left:18px;font-size:14px}
-main{max-width:950px;margin:30px auto;padding:15px}
-.welcome{background:#202020;padding:28px;border-radius:14px;border:1px solid #444;margin-bottom:22px}
-h1{color:#e0b85c;margin-bottom:10px}
-.gold{color:#e0b85c}
-.card{background:#1b1b1b;border:1px solid #333;border-radius:13px;padding:20px;margin-bottom:20px}
-input,textarea{width:100%;padding:13px;margin:9px 0;background:#292929;border:1px solid #555;border-radius:8px;color:white;font-size:15px}
-button{background:#d6ad55;color:#111;border:0;border-radius:8px;padding:11px 18px;font-weight:bold;cursor:pointer}
-button:hover{background:#f0ce7b}
-.post{background:#202020;padding:20px;border-radius:12px;margin-bottom:16px;border:1px solid #383838}
-.post h3{margin-bottom:10px;color:#e0b85c}
-.post p{margin:12px 0;line-height:1.5}
-.actions{display:flex;gap:12px;align-items:center;margin-top:15px}
-.actions button{padding:8px 13px}
-.comment{color:#bbb;font-size:14px;margin-top:10px}
-footer{text-align:center;color:#888;padding:30px}
-#profile{display:none}
-@media(max-width:600px){
-header{padding:15px;flex-wrap:wrap;gap:12px}
-nav a{margin-left:8px;font-size:12px}
-main{margin:15px auto}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b12;color:#fff;
+ font-family:Arial,sans-serif;
 }
+header{
+ padding:22px 7%;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #292929;
+}
+.logo{font-size:25px;font-weight:bold;color:#e8bd62}
+.logo span{color:white}
+.container{max-width:850px;margin:45px auto;padding:20px}
+.card{
+ background:#121925;border:1px solid #333b48;
+ border-radius:15px;padding:28px;margin-bottom:22px;
+}
+h2{color:#e8bd62;margin-top:0}
+input,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border:1px solid #444;border-radius:8px;
+ background:#080d17;color:white;font-size:15px;
+}
+button{
+ background:#d9ad51;color:#101010;
+ border:0;border-radius:8px;padding:13px 19px;
+ font-weight:bold;cursor:pointer;margin:5px 3px;
+}
+button:hover{background:#f0cb79}
+.secondary{background:#303b4c;color:white}
+.hidden{display:none}
+.post{
+ background:#192333;padding:18px;
+ border-radius:10px;margin-top:15px;
+ border:1px solid #343e4c;
+ overflow-wrap:anywhere;
+}
+small{color:#aaa}
+#message{color:#e8bd62;line-height:1.5}
+footer{text-align:center;color:#888;padding:30px}
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="logo">WORLD CONNECT.</div>
-<nav>
-<a href="#" onclick="showHome()">Home</a>
-<a href="#" onclick="showProfile()">Profile</a>
-<a href="#create">Create</a>
-</nav>
+ <div class="logo">WORLD <span>CONNECT.</span></div>
+ <button id="logoutBtn" class="hidden">Logout</button>
 </header>
 
-<main>
-<section id="home">
-<div class="welcome">
-<h1>Welcome to WORLD CONNECT</h1>
-<p>Connect with the world. Share your moments. Meet new people.</p>
-<p class="gold">Your world. Your community.</p>
-</div>
+<main class="container">
 
-<div class="card" id="create">
-<h2>Create a Post</h2>
-<textarea id="postText" rows="3" placeholder="What's happening today?"></textarea>
-<button onclick="addPost()">Publish Post</button>
-</div>
+<!-- AUTHENTICATION -->
+<section id="authSection" class="card">
+ <h2>Welcome to WORLD CONNECT</h2>
+ <p>Connect with the world. Share your moments.</p>
 
-<h2 class="gold" style="margin-bottom:15px">Community Feed</h2>
-<div id="feed"></div>
+ <div id="signupForm">
+  <h3>Create Account</h3>
+  <input id="name" placeholder="Your name">
+  <input id="signupEmail" type="email" placeholder="Email address">
+  <input id="signupPassword" type="password" placeholder="Password (minimum 6 characters)">
+  <button id="signupBtn">Create Account</button>
+ </div>
+
+ <hr style="border-color:#333;margin:25px 0">
+
+ <div id="loginForm">
+  <h3>Login</h3>
+  <input id="loginEmail" type="email" placeholder="Email address">
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button id="loginBtn">Login</button>
+  <button id="forgotBtn" class="secondary">Forgot Password?</button>
+ </div>
+
+ <p id="message"></p>
 </section>
 
-<section id="profile">
-<div class="card">
-<h1>My Profile</h1>
-<h2 id="profileName">WORLD CONNECT Member</h2>
-<p>Welcome to your profile.</p>
-<p class="gold">Member of WORLD CONNECT</p>
-<button onclick="showHome()">Back to Home</button>
-</div>
+<!-- SOCIAL NETWORK -->
+<section id="appSection" class="hidden">
+
+ <div class="card">
+  <h2 id="welcome">Welcome!</h2>
+  <p>Share your thoughts with the world.</p>
+ </div>
+
+ <div class="card">
+  <h2>Create a Post</h2>
+  <textarea id="postContent" rows="4"
+  placeholder="What's happening today?"></textarea>
+  <button id="publishBtn">Publish Post</button>
+  <p id="postMessage"></p>
+ </div>
+
+ <div class="card">
+  <h2>Community Feed 🌍</h2>
+  <div id="feed">Loading posts...</div>
+ </div>
+
 </section>
+
 </main>
 
 <footer>
-<p>© 2026 WORLD CONNECT. All rights reserved.</p>
-<p>Connecting people around the world.</p>
+ © 2026 WORLD CONNECT. All rights reserved.
+<br>Connecting people around the world.
 </footer>
 
 <script>
-let posts = JSON.parse(localStorage.getItem("wc_posts") || "[]");
+const SUPABASE_URL =
+'https://zqaxhsvbdampkdylxrzo.supabase.co';
 
-function save(){
-localStorage.setItem("wc_posts",JSON.stringify(posts));
+const SUPABASE_KEY =
+'sb_publishable_t67vA2UtAPNSfo0bGz40FQ_ZQue17qp';
+
+const db = supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+
+function showMessage(message){
+ $('message').textContent = message;
 }
 
-function renderPosts(){
-const feed=document.getElementById("feed");
-feed.innerHTML="";
-posts.forEach((post,index)=>{
-const div=document.createElement("div");
-div.className="post";
+function showApp(user){
+ currentUser = user;
 
-const title=document.createElement("h3");
-title.textContent="WORLD CONNECT Member";
+ $('authSection').classList.add('hidden');
+ $('appSection').classList.remove('hidden');
+ $('logoutBtn').classList.remove('hidden');
 
-const content=document.createElement("p");
-content.textContent=post.text;
+ $('welcome').textContent =
+ 'Welcome, ' +
+ (user.user_metadata?.display_name || user.email) + '!';
 
-const actions=document.createElement("div");
-actions.className="actions";
+ loadPosts();
+}
 
-const like=document.createElement("button");
-like.textContent="♥ Like ("+post.likes+")";
-like.onclick=()=>{posts[index].likes++;save();renderPosts()};
+function showAuth(){
+ currentUser = null;
+ $('authSection').classList.remove('hidden');
+ $('appSection').classList.add('hidden');
+ $('logoutBtn').classList.add('hidden');
+}
 
-const comment=document.createElement("button");
-comment.textContent="Comment";
-comment.onclick=()=>addComment(index);
+// SIGN UP
+$('signupBtn').addEventListener('click', async()=>{
+ const name = $('name').value.trim();
+ const email = $('signupEmail').value.trim();
+ const password = $('signupPassword').value;
 
-actions.append(like,comment);
+ if(!name || !email || !password){
+  showMessage('Please complete all fields.');
+  return;
+ }
 
-const comments=document.createElement("div");
-comments.className="comment";
-post.comments.forEach(c=>{
-const p=document.createElement("p");
-p.textContent="💬 "+c;
-comments.appendChild(p);
+ if(password.length < 6){
+  showMessage('Password must have at least 6 characters.');
+  return;
+ }
+
+ $('signupBtn').disabled = true;
+ showMessage('Creating your account...');
+
+ const {data,error} = await db.auth.signUp({
+  email,
+  password,
+  options:{
+   data:{display_name:name}
+  }
+ });
+
+ $('signupBtn').disabled = false;
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ if(data.session){
+  showMessage('Account created successfully!');
+  showApp(data.session.user);
+ }else{
+  showMessage(
+   'Account created! Please check your email and verify your account before logging in.'
+  );
+ }
 });
 
-div.append(title,content,actions,comments);
-feed.appendChild(div);
+// LOGIN
+$('loginBtn').addEventListener('click', async()=>{
+ const email = $('loginEmail').value.trim();
+ const password = $('loginPassword').value;
+
+ if(!email || !password){
+  showMessage('Enter your email and password.');
+  return;
+ }
+
+ $('loginBtn').disabled = true;
+ showMessage('Logging in...');
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email,password
+ });
+
+ $('loginBtn').disabled = false;
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ showApp(data.user);
 });
+
+// FORGOT PASSWORD
+$('forgotBtn').addEventListener('click', async()=>{
+ const email = $('loginEmail').value.trim();
+
+ if(!email){
+  showMessage('Enter your email address first.');
+  return;
+ }
+
+ const {error} = await db.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin + window.location.pathname
+ });
+
+ if(error){
+  showMessage(error.message);
+ }else{
+  showMessage('Password reset instructions sent to your email.');
+ }
+});
+
+// LOGOUT
+$('logoutBtn').addEventListener('click',async()=>{
+ const {error} = await db.auth.signOut();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ showAuth();
+ showMessage('You have logged out.');
+});
+
+// CREATE POST
+$('publishBtn').addEventListener('click',async()=>{
+ if(!currentUser){
+  return;
+ }
+
+ const content = $('postContent').value.trim();
+
+ if(!content){
+  $('postMessage').textContent='Write something first.';
+  return;
+ }
+
+ $('publishBtn').disabled = true;
+
+ const {error} = await db.from('posts').insert({
+  user_id:currentUser.id,
+  content:content
+ });
+
+ $('publishBtn').disabled = false;
+
+ if(error){
+  $('postMessage').textContent=error.message;
+  return;
+ }
+
+ $('postContent').value='';
+ $('postMessage').textContent='Post published!';
+ loadPosts();
+});
+
+// COMMUNITY FEED
+async function loadPosts(){
+ const feed = $('feed');
+ feed.textContent='Loading posts...';
+
+ const {data,error} = await db
+  .from('posts')
+  .select('id,content,created_at,user_id')
+  .order('created_at',{ascending:false})
+  .limit(50);
+
+ if(error){
+  feed.textContent='Could not load posts: '+error.message;
+  return;
+ }
+
+ feed.replaceChildren();
+
+ if(!data || data.length===0){
+  feed.textContent='No posts yet. Be the first to post!';
+  return;
+ }
+
+ data.forEach(post=>{
+  const article=document.createElement('article');
+  article.className='post';
+
+  const author=document.createElement('strong');
+  author.textContent='WORLD CONNECT Member';
+
+  const content=document.createElement('p');
+  content.textContent=post.content;
+
+  const date=document.createElement('small');
+  date.textContent=new Date(post.created_at).toLocaleString();
+
+  article.append(author,content,date);
+  feed.appendChild(article);
+ });
 }
 
-function addPost(){
-const input=document.getElementById("postText");
-const text=input.value.trim();
-if(!text){alert("Please write something first.");return}
-posts.unshift({text:text,likes:0,comments:[]});
-save();
-renderPosts();
-input.value="";
+// RESTORE LOGIN SESSION
+async function initialize(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  showMessage(error.message);
+  return;
+ }
+
+ if(data.session){
+  showApp(data.session.user);
+ }else{
+  showAuth();
+ }
 }
 
-function addComment(index){
-const text=prompt("Write your comment:");
-if(text && text.trim()){
-posts[index].comments.push(text.trim());
-save();
-renderPosts();
-}
-}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_IN' && session){
+  showApp(session.user);
+ }
+ if(event==='SIGNED_OUT'){
+  showAuth();
+ }
+});
 
-function showHome(){
-document.getElementById("home").style.display="block";
-document.getElementById("profile").style.display="none";
-}
-
-function showProfile(){
-document.getElementById("home").style.display="none";
-document.getElementById("profile").style.display="block";
-}
-
-renderPosts();
+initialize();
 </script>
 
 </body>
